@@ -4,7 +4,7 @@ Downloader serba platform: satu kolom tempel tautan, platform terdeteksi otomati
 
 - Nama, teks, logo, dan warna: semua diatur dari **satu file** → `src/config/site.ts`
 - Backend: `/api/resolve` (serverless function)
-- TikTok → TikWM · Platform lain → API all-in-one (dokumentasi cobalt)
+- TikTok → TikWM · Platform lain → scraper `server/aio.js` (kredit: Fatih Dev)
 - API key disimpan di Environment Variables, bukan di kode
 
 ## Struktur folder
@@ -16,7 +16,7 @@ anxero-downloader/
 ├─ server/
 │  ├─ types.ts              Tipe data + deteksi platform
 │  ├─ tiktok.ts             Pengambil data TikTok (TikWM)
-│  └─ cobalt.ts             Pengambil data platform lain (API all-in-one)
+│  └─ allinone.ts + aio.js  Pengambil data platform lain (tanpa cobalt)
 ├─ src/
 │  ├─ config/site.ts        ★ SATU FILE PENGATURAN (nama, teks, logo, warna)
 │  ├─ lib/
@@ -66,12 +66,7 @@ Buka **Project → Settings → Environment Variables**, lalu isi:
 |---|---|---|
 | `TIKWM_API_BASE` | `https://www.tikwm.com` | tidak (ada default) |
 | `TIKWM_API_KEY` | kunci TikWM kalau punyamu pakai kunci | tidak |
-| `COBALT_API_URL` | alamat API all-in-one milikmu | ya, untuk platform selain TikTok |
-| `COBALT_API_KEY` | kunci API all-in-one | sesuai perlu |
-| `COBALT_AUTH_SCHEME` | `Api-Key` (default) atau `Bearer` | tidak |
-| `COBALT_QUALITIES` | `1080,720,480` (khusus YouTube) | tidak |
 
-Catatan: `COBALT_*` mengikuti dokumentasi API cobalt (POST JSON). Kalau kamu pakai penyedia all-in-one lain, kirim dokumentasinya — adapter-nya cukup diganti di `server/cobalt.ts`, bagian yang lain tidak berubah.
 
 ## Deploy ke Vercel (langkah singkat)
 
@@ -80,7 +75,6 @@ Catatan: `COBALT_*` mengikuti dokumentasi API cobalt (POST JSON). Kalau kamu pak
 1. Buat repository baru di GitHub, upload semua file folder ini (tanpa `node_modules` dan `dist`).
 2. Buka vercel.com → **Add New → Project** → pilih repository tadi.
 3. Framework otomatis terdeteksi **Vite** (biarkan default). Build Command `npm run build`, Output Directory `dist`.
-4. Buka **Environment Variables**, isi variabel di tabel atas (minimal `COBALT_API_URL` kalau mau platform selain TikTok jalan).
 5. Klik **Deploy**, tunggu 1–2 menit.
 6. Selesai — domain `xxx.vercel.app` aktif. Mau pakai domain sendiri? Buka **Settings → Domains**.
 
@@ -92,7 +86,6 @@ npm install -g vercel
 vercel login
 vercel            # deploy preview
 vercel --prod     # deploy production
-vercel env add COBALT_API_URL   # lalu isi nilainya
 ```
 
 Setiap kali mengubah Environment Variables, lakukan **Redeploy** supaya nilainya terbaca.
