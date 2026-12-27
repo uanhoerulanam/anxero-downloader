@@ -209,3 +209,8 @@ article { animation: rise .55s cubic-bezier(.2,.8,.2,1) both; box-shadow: 0 20px
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+article h3.line-clamp-2 {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+}
