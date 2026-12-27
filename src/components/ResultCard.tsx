@@ -1,131 +1,92 @@
 import { useState } from 'react';
-import { CircleCheck, Download, Play, Clock3 } from 'lucide-react';
-import { site } from '../config/site';
+import { Download, Music, Images } from 'lucide-react';
 import { platformColor, platformLabel } from '../lib/platforms';
-import { formatBytes, formatDuration } from '../lib/format';
+import { formatDuration } from '../lib/format';
 import type { MediaItem, ResolveResult } from '../lib/types';
 
-function DownloadRow({ item, title }: { item: MediaItem; title: string }) {
-  const [state, setState] = useState<'idle' | 'busy' | 'done' | 'manual'>('idle');
-  const [percent, setPercent] = useState<number | null>(null);
-  const info = [item.quality, item.size ? formatBytes(item.size) : '', item.ext?.toUpperCase()].filter(Boolean).join(', ');
+const NAMES = { video: 'video', audio: 'audio', photo: 'foto' } as const;
 
-  async function save() {
-    setState('busy');
-    setPercent(null);
-    try {
-      const res = await fetch(item.url, { referrerPolicy: 'no-referrer' });
-      if (!res.ok || !res.body) throw new Error('fetch');
-      const total = Number(res.headers.get('content-length')) || item.size || 0;
-      const reader = res.body.getReader();
-      const chunks: BlobPart[] = [];
-      let got = 0;
-      for (;;) {
-        const { done, value } = await reader.read();
-        if (done) break;
-        chunks.push(value);
-        got += value.length;
-        if (total) setPercent(Math.min(99, Math.round((got / total) * 100)));
-      }
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob(chunks));
-      a.download = `${title.replace(/[^\p{L}\p{N} _-]/gu, '').slice(0, 50).trim() || 'anxero'}.${item.ext || 'mp4'}`;
-      a.click();
-      window.setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-      setState('done');
-    } catch {
-      // Sebagian sumber melarang diambil langsung: tawarkan buka file
-      setState('manual');
-    }
-  }
+function downloadHref(item: MediaItem, title: string) {
+  const base = title.replace(/[^A-Za-z0-9 _-]/g, '').trim().slice(0, 40) || 'anxero';
+  const name = `${base}.${item.ext || 'mp4'}`;
+  return `/api/download?url=${encodeURIComponent(item.url)}&name=${encodeURIComponent(name)}`;
+}
 
-  const label = `Unduh ${item.kind === 'audio' ? 'audio' : item.kind === 'photo' ? 'foto' : 'video'}`;
+function Preview({ result }: { result: ResolveResult }) {
+  const video = result.items.find((i) => i.kind === 'video');
+  const photo = result.items.find((i) => i.kind === 'photo');
+  const poster = result.thumbnail || photo?.url;
+  const [viaServer, setViaServer] = useState(false);
+
   return (
-    <div>
-      {state === 'manual' ? (
-        <a href={item.url} target="_blank" rel="noopener noreferrer" className="dl-btn">
-          <Download size={18} /> Buka file
-        </a>
-      ) : (
-        <button type="button" className="dl-btn" onClick={() => void save()} disabled={state === 'busy'}>
-          <Download size={18} />
-          {state === 'busy' ? `Mengunduh ${percent === null ? '…' : `${percent}%`}` : state === 'done' ? 'Tersimpan, unduh lagi' : label}
-        </button>
+    <div className="relative overflow-hidden bg-black">
+      {poster && (
+        <img src={poster} alt="" aria-hidden className="absolute inset-0 h-full w-full scale-125 object-cover opacity-50 blur-2xl" />
       )}
-      <p className="mt-1.5 text-center text-xs text-brand-muted">
-        {state === 'manual' ? 'Di halaman yang terbuka, tekan lama lalu pilih Unduh.' : info}
-      </p>
+      <div className="relative flex min-h-[220px] items-center justify-center">
+        {video ? (
+          <video
+            key={String(viaServer)}
+            src={viaServer ? `/api/download?lihat=1&url=${encodeURIComponent(video.url)}` : video.url}
+            poster={poster}
+            controls
+            playsInline
+            preload="metadata"
+            onError={() => setViaServer(true)}
+            className="max-h-[70vh] w-full"
+          />
+        ) : poster ? (
+          <img src={poster} alt={result.title} className="max-h-[70vh] w-full object-contain" />
+        ) : (
+          <Music size={48} className="text-white" />
+        )}
+      </div>
     </div>
   );
 }
 
 export default function ResultCard({ result }: { result: ResolveResult }) {
-  const groups: MediaItem['kind'][] = ['video', 'audio', 'photo'];
-  const groupTitle: Record<MediaItem['kind'], string> = {
-    video: site.texts.videoGroup,
-    audio: site.texts.audioGroup,
-    photo: site.texts.photoGroup,
-  };
+  const [main, ...others] = result.items;
+  const color = platformColor(result.platform);
 
   return (
-    <div className="panel-card mt-5 overflow-hidden p-4 sm:p-5">
-      <div className="flex flex-col gap-4 sm:flex-row">
-        <div className="relative w-full flex-none overflow-hidden rounded-xl bg-brand-panel2 sm:w-[240px]">
-          {result.thumbnail ? (
-            <img src={result.thumbnail} alt={result.title} className="max-h-[360px] w-full object-contain" loading="lazy" />
-          ) : (
-            <div className="flex aspect-video items-center justify-center text-brand-muted sm:h-full">
-              <Play size={30} />
-            </div>
-          )}
-          <span
-            className="absolute left-2.5 top-2.5 rounded-full px-2.5 py-1 text-[0.7rem] font-bold uppercase tracking-wide text-brand-bg"
-            style={{ background: platformColor(result.platform) }}
+    <article className="mt-5 overflow-hidden rounded-3xl border border-brand-line bg-brand-bg">
+      <Preview key={result.items[0]?.url} result={result} />
+
+      <div className="p-4">
+        <div className="flex items-center gap-2 text-sm text-brand-muted">
+          <span className="h-2.5 w-2.5 rounded-full" style={{ background: color }} />
+          {platformLabel(result.platform)}
+          {result.duration ? <span className="ml-auto">{formatDuration(result.duration)}</span> : null}
+        </div>
+        <h3 className="mt-2 line-clamp-2 text-lg font-semibold text-brand-text">{result.title}</h3>
+
+        {main && (
+          <a
+            href={downloadHref(main, result.title)}
+            className="mt-4 flex h-14 items-center justify-center gap-2 rounded-full text-base font-bold text-brand-bg active:scale-[0.98]"
+            style={{ background: 'linear-gradient(90deg, var(--c-cyan), var(--c-blue))' }}
           >
-            {platformLabel(result.platform)}
-          </span>
-        </div>
+            <Download size={20} />
+            Unduh {NAMES[main.kind]}
+          </a>
+        )}
 
-        <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2 text-brand-green">
-            <CircleCheck size={17} />
-            <span className="text-sm font-semibold">{site.texts.resultTitle}</span>
+        {others.length > 0 && (
+          <div className="mt-3 grid grid-cols-2 gap-2">
+            {others.map((item, i) => (
+              <a
+                key={item.url + i}
+                href={downloadHref(item, result.title)}
+                className="flex h-12 items-center justify-center gap-2 rounded-full border border-brand-line bg-brand-panel text-sm font-semibold text-brand-text active:scale-[0.98]"
+              >
+                {item.kind === 'audio' ? <Music size={16} /> : item.kind === 'photo' ? <Images size={16} /> : <Download size={16} />}
+                {item.kind === 'photo' && main.kind === 'video' ? 'Sampul' : `Unduh ${NAMES[item.kind]}`}
+              </a>
+            ))}
           </div>
-          <h3 className="fs-subheading mt-1.5 line-clamp-2 font-semibold text-brand-text">{result.title}</h3>
-          <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-brand-muted">
-            {result.author && (
-              <span className="truncate">
-                {site.texts.by} {result.author}
-              </span>
-            )}
-            {result.duration ? (
-              <span className="inline-flex items-center gap-1">
-                <Clock3 size={14} />
-                {formatDuration(result.duration)}
-              </span>
-            ) : null}
-          </div>
-        </div>
+        )}
       </div>
-
-      <div className="mt-5 space-y-4">
-        {groups.map((kind) => {
-          const list = result.items.filter((it) => it.kind === kind);
-          if (!list.length) return null;
-          return (
-            <div key={kind}>
-              <p className="mb-2 text-xs font-bold text-brand-muted">{groupTitle[kind]}</p>
-              <div className="grid gap-2.5 sm:grid-cols-2">
-                {list.map((item) => (
-                  <DownloadRow key={item.id + item.url.slice(-12)} item={item} title={result.title} />
-                ))}
-              </div>
-            </div>
-          );
-        })}
-      </div>
-
-      <p className="mt-4 text-xs leading-relaxed text-brand-muted">{site.texts.resultNote}</p>
-    </div>
+    </article>
   );
 }
