@@ -1,6 +1,6 @@
 import { detectPlatform, normalizeUrl } from '../server/types.js';
 import { resolveTikTok } from '../server/tiktok.js';
-import { resolveWithCobalt } from '../server/cobalt.js';
+import { resolveAllInOne } from '../server/allinone.js';
 
 interface ApiRequest {
   method?: string;
@@ -33,9 +33,6 @@ function readUrlFromBody(body: unknown): string {
 }
 
 export default async function handler(req: ApiRequest, res: ApiResponse) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
 
   if (req.method === 'OPTIONS') {
     res.status(204).end();
@@ -56,7 +53,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   const { id, kind } = detectPlatform(url);
 
   try {
-    const result = kind === 'tiktok' ? await resolveTikTok(url) : await resolveWithCobalt(url, id);
+    const result = kind === 'tiktok' ? await resolveTikTok(url) : await resolveAllInOne(url, id);
     res.status(result.ok ? 200 : 422).json({ ...result, url });
   } catch {
     res.status(500).json({ ok: false, code: 'server_error', message: 'Terjadi kesalahan di server. Coba lagi.' });
