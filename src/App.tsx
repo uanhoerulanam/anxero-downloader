@@ -2,8 +2,6 @@ import { useEffect } from 'react';
 import { site } from './config/site';
 import Header from './components/Header';
 import HeroDownloader from './components/HeroDownloader';
-import HowTo from './components/HowTo';
-import FaqSection from './components/FaqSection';
 import SiteFooter from './components/SiteFooter';
 
 export default function App() {
@@ -30,8 +28,6 @@ export default function App() {
       <Header />
       <main>
         <HeroDownloader />
-        <HowTo />
-        <FaqSection />
       </main>
       <SiteFooter />
     </div>
