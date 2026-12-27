@@ -2,9 +2,7 @@ import { useEffect } from 'react';
 import { site } from './config/site';
 import Header from './components/Header';
 import HeroDownloader from './components/HeroDownloader';
-import FeatureGrid from './components/FeatureGrid';
 import HowTo from './components/HowTo';
-import PlatformStrip from './components/PlatformStrip';
 import FaqSection from './components/FaqSection';
 import SiteFooter from './components/SiteFooter';
 
@@ -32,9 +30,7 @@ export default function App() {
       <Header />
       <main>
         <HeroDownloader />
-        <FeatureGrid />
         <HowTo />
-        <PlatformStrip />
         <FaqSection />
       </main>
       <SiteFooter />
