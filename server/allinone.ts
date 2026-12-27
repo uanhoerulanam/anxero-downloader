@@ -1,4 +1,5 @@
 import { aioDownload, type AioMedia } from './aio.js';
+import { resolvePin } from './pinterest.js';
 import type { MediaItem, ResolveResponse } from './types.js';
 
 // Hanya host ini yang boleh diambil server.
@@ -56,7 +57,12 @@ export async function resolveAllInOne(input: string, platform: string): Promise<
   const fail = (message: string): ResolveResponse => ({ ok: false, code: 'allinone_failed', message });
   if (!allowed(input)) return fail('Platform ini belum didukung.');
 
-  const out = await aioDownload(await expandInstagram(await expandPin(input)));
+  const pageUrl = await expandPin(input);
+  if (platform === 'pinterest') {
+    const pin = await resolvePin(pageUrl, input);
+    if (pin) return pin;
+  }
+  const out = await aioDownload(await expandInstagram(pageUrl));
   if (!out.status || !out.result) {
     return fail(out.platform ? out.message || 'Gagal mengambil media.' : 'Bentuk tautan ini belum didukung.');
   }
