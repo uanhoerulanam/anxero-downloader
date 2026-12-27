@@ -1,40 +1,61 @@
-import { CircleCheck, Download, Music, Play, Images, Clock3 } from 'lucide-react';
+import { useState } from 'react';
+import { CircleCheck, Download, Play, Clock3 } from 'lucide-react';
 import { site } from '../config/site';
 import { platformColor, platformLabel } from '../lib/platforms';
 import { formatBytes, formatDuration } from '../lib/format';
 import type { MediaItem, ResolveResult } from '../lib/types';
 
-function ItemIcon({ kind }: { kind: MediaItem['kind'] }) {
-  if (kind === 'audio') return <Music size={16} />;
-  if (kind === 'photo') return <Images size={16} />;
-  return <Play size={16} />;
-}
+function DownloadRow({ item, title }: { item: MediaItem; title: string }) {
+  const [state, setState] = useState<'idle' | 'busy' | 'done' | 'manual'>('idle');
+  const [percent, setPercent] = useState<number | null>(null);
+  const info = [item.quality, item.size ? formatBytes(item.size) : '', item.ext?.toUpperCase()].filter(Boolean).join(', ');
 
-function DownloadRow({ item }: { item: MediaItem }) {
+  async function save() {
+    setState('busy');
+    setPercent(null);
+    try {
+      const res = await fetch(item.url, { referrerPolicy: 'no-referrer' });
+      if (!res.ok || !res.body) throw new Error('fetch');
+      const total = Number(res.headers.get('content-length')) || item.size || 0;
+      const reader = res.body.getReader();
+      const chunks: BlobPart[] = [];
+      let got = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        chunks.push(value);
+        got += value.length;
+        if (total) setPercent(Math.min(99, Math.round((got / total) * 100)));
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(chunks));
+      a.download = `${title.replace(/[^\p{L}\p{N} _-]/gu, '').slice(0, 50).trim() || 'anxero'}.${item.ext || 'mp4'}`;
+      a.click();
+      window.setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      setState('done');
+    } catch {
+      // Sebagian sumber melarang diambil langsung: tawarkan buka file
+      setState('manual');
+    }
+  }
+
+  const label = `Unduh ${item.kind === 'audio' ? 'audio' : item.kind === 'photo' ? 'foto' : 'video'}`;
   return (
-    <a
-      href={item.url}
-      target="_blank"
-      rel="noopener noreferrer"
-      download
-      className="group flex items-center gap-3 rounded-xl border border-brand-line/80 bg-brand-bg/50 px-3.5 py-3 transition-all hover:border-brand-cyan/50 hover:bg-brand-panel2/70"
-    >
-      <span className="flex h-9 w-9 flex-none items-center justify-center rounded-lg bg-brand-blue/15 text-brand-cyan">
-        <ItemIcon kind={item.kind} />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-semibold text-brand-text">{item.label}</span>
-        <span className="block truncate text-xs text-brand-muted">
-          {[item.quality, item.size ? formatBytes(item.size) : '', item.ext?.toUpperCase()]
-            .filter(Boolean)
-            .join(' · ')}
-        </span>
-      </span>
-      <span className="flex flex-none items-center gap-1.5 rounded-lg bg-brand-blue/20 px-2.5 py-1.5 text-xs font-semibold text-brand-text transition-colors group-hover:bg-brand-cyan group-hover:text-brand-bg">
-        <Download size={14} />
-        {site.texts.download}
-      </span>
-    </a>
+    <div>
+      {state === 'manual' ? (
+        <a href={item.url} target="_blank" rel="noopener noreferrer" className="dl-btn">
+          <Download size={18} /> Buka file
+        </a>
+      ) : (
+        <button type="button" className="dl-btn" onClick={() => void save()} disabled={state === 'busy'}>
+          <Download size={18} />
+          {state === 'busy' ? `Mengunduh ${percent === null ? '…' : `${percent}%`}` : state === 'done' ? 'Tersimpan, unduh lagi' : label}
+        </button>
+      )}
+      <p className="mt-1.5 text-center text-xs text-brand-muted">
+        {state === 'manual' ? 'Di halaman yang terbuka, tekan lama lalu pilih Unduh.' : info}
+      </p>
+    </div>
   );
 }
 
@@ -47,16 +68,11 @@ export default function ResultCard({ result }: { result: ResolveResult }) {
   };
 
   return (
-    <div className="panel-card animate-fade-up mt-5 overflow-hidden p-4 sm:p-5">
+    <div className="panel-card mt-5 overflow-hidden p-4 sm:p-5">
       <div className="flex flex-col gap-4 sm:flex-row">
         <div className="relative w-full flex-none overflow-hidden rounded-xl bg-brand-panel2 sm:w-[240px]">
           {result.thumbnail ? (
-            <img
-              src={result.thumbnail}
-              alt={result.title}
-              className="aspect-video h-full w-full object-cover sm:aspect-auto sm:min-h-[150px]"
-              loading="lazy"
-            />
+            <img src={result.thumbnail} alt={result.title} className="max-h-[360px] w-full object-contain" loading="lazy" />
           ) : (
             <div className="flex aspect-video items-center justify-center text-brand-muted sm:h-full">
               <Play size={30} />
@@ -98,10 +114,10 @@ export default function ResultCard({ result }: { result: ResolveResult }) {
           if (!list.length) return null;
           return (
             <div key={kind}>
-              <p className="mb-2 text-xs font-bold uppercase tracking-[0.16em] text-brand-muted">{groupTitle[kind]}</p>
+              <p className="mb-2 text-xs font-bold text-brand-muted">{groupTitle[kind]}</p>
               <div className="grid gap-2.5 sm:grid-cols-2">
                 {list.map((item) => (
-                  <DownloadRow key={item.id + item.url.slice(-12)} item={item} />
+                  <DownloadRow key={item.id + item.url.slice(-12)} item={item} title={result.title} />
                 ))}
               </div>
             </div>
