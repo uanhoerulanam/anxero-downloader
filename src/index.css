@@ -18,22 +18,10 @@
   --c-green: #31d6a2;
 
   --primary: var(--c-blue);
-  --primary-glow: rgba(40, 124, 255, 0.3);
   --accent: var(--c-cyan);
-  --accent-glow: rgba(55, 213, 245, 0.3);
-  --surface: var(--c-panel);
-  --surface-elevated: rgba(20, 34, 56, 0.75);
-  --surface-hover: rgba(38, 58, 85, 0.55);
   --border-subtle: rgba(38, 58, 85, 0.85);
   --border-glow: rgba(55, 213, 245, 0.35);
-  --gradient-primary: linear-gradient(135deg, var(--c-blue) 0%, var(--c-cyan) 100%);
-  --gradient-accent: linear-gradient(135deg, var(--c-cyan) 0%, var(--c-violet) 100%);
-  --gradient-hero: radial-gradient(ellipse at 12% 0%, rgba(20, 46, 85, 0.85) 0%, transparent 38%),
-    radial-gradient(ellipse at 100% 40%, rgba(20, 32, 68, 0.8) 0%, transparent 34%),
-    var(--c-bg);
-  --shadow-glow: 0 0 44px var(--primary-glow);
-  --shadow-float: 0 22px 60px rgba(0, 0, 0, 0.45);
-  --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-smooth: all 0.2s ease;
 
   --fs-hero: clamp(2.1rem, 6.4vw, 4.1rem);
   --fs-display: clamp(1.7rem, 4.6vw, 2.9rem);
@@ -48,21 +36,13 @@
   --container-max: 1120px;
 }
 
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+* { margin: 0; padding: 0; box-sizing: border-box; }
 
-html {
-  scroll-behavior: smooth;
-  color-scheme: dark;
-}
+html { scroll-behavior: smooth; color-scheme: dark; }
 
 body {
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  background: var(--gradient-hero);
-  background-attachment: fixed;
+  background: var(--c-bg);
   color: var(--c-text);
   overflow-x: hidden;
   overflow-wrap: break-word;
@@ -80,58 +60,29 @@ h1, h2, h3, h4 {
   letter-spacing: -0.02em;
 }
 
-button, input {
-  font: inherit;
-}
+button, input { font: inherit; }
 
-::selection {
-  background: rgba(55, 213, 245, 0.35);
-  color: #fff;
-}
+::selection { background: rgba(55, 213, 245, 0.35); color: #fff; }
 
 ::-webkit-scrollbar { width: 6px; }
 ::-webkit-scrollbar-track { background: var(--c-bg); }
 ::-webkit-scrollbar-thumb { background: var(--c-line); border-radius: 9999px; }
 
 @layer components {
-  .panel-card {
-    @apply rounded-2xl border;
-    background: linear-gradient(180deg, rgba(20, 34, 56, 0.92), rgba(16, 26, 42, 0.92));
-    border-color: var(--border-subtle);
-    box-shadow: var(--shadow-float);
-    transition: var(--transition-smooth);
-    min-width: 0;
-  }
-
+  .panel-card,
   .panel-card-soft {
-    @apply rounded-2xl border;
-    background: rgba(16, 26, 42, 0.62);
-    border-color: rgba(38, 58, 85, 0.7);
-    transition: var(--transition-smooth);
+    @apply border;
+    background: var(--c-panel);
+    border-color: var(--border-subtle);
+    border-radius: 14px;
     min-width: 0;
   }
 
-  .panel-card-soft:hover {
-    border-color: var(--border-glow);
-  }
+  .accent-text { color: inherit; }
 
-  .accent-text {
-    background: var(--gradient-accent);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
+  .section-wrap { padding-block: var(--section-py); padding-inline: var(--section-px); }
 
-  .section-wrap {
-    padding-block: var(--section-py);
-    padding-inline: var(--section-px);
-  }
-
-  .container-fluid {
-    width: min(100%, var(--container-max));
-    margin-inline: auto;
-    min-width: 0;
-  }
+  .container-fluid { width: min(100%, var(--container-max)); margin-inline: auto; min-width: 0; }
 
   .grid-auto {
     display: grid;
@@ -147,52 +98,51 @@ button, input {
   .fs-body { font-size: var(--fs-body); }
   .fs-small { font-size: var(--fs-small); }
 
-  .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl font-semibold;
-    padding: 0.8rem 1.25rem;
-    color: #04101f;
-    background: linear-gradient(135deg, var(--c-cyan) 0%, var(--c-blue) 100%);
-    box-shadow: 0 12px 30px rgba(40, 124, 255, 0.35);
-    transition: var(--transition-smooth);
-    border: none;
+  .btn-primary,
+  .btn-ghost,
+  .dl-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 52px;
+    border-radius: 10px;
+    font-weight: 600;
     cursor: pointer;
+    transition: var(--transition-smooth);
   }
 
-  .btn-primary:hover { filter: brightness(1.08); transform: translateY(-1px); }
-  .btn-primary:active { transform: translateY(0); }
-  .btn-primary:disabled { opacity: 0.55; cursor: not-allowed; transform: none; }
+  .btn-primary,
+  .dl-btn { background: var(--c-blue); color: #fff; border: none; padding: 0.8rem 1.25rem; }
+
+  .dl-btn { width: 100%; }
+
+  .btn-primary:hover, .dl-btn:hover { filter: brightness(1.1); }
+  .btn-primary:disabled, .dl-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl font-medium;
     padding: 0.65rem 0.95rem;
     color: var(--c-text);
     background: rgba(38, 58, 85, 0.45);
     border: 1px solid var(--border-subtle);
-    transition: var(--transition-smooth);
-    cursor: pointer;
   }
 
-  .btn-ghost:hover { background: rgba(38, 58, 85, 0.8); border-color: var(--border-glow); }
+  .btn-ghost:hover { border-color: var(--border-glow); }
 
   .field-input {
     width: 100%;
     min-width: 0;
-    background: rgba(8, 13, 24, 0.75);
+    background: var(--c-bg);
     border: 1px solid var(--border-subtle);
-    border-radius: 0.85rem;
+    border-radius: 10px;
     padding: 0.9rem 1rem;
     color: var(--c-text);
     outline: none;
-    transition: var(--transition-smooth);
     font-size: 1rem;
   }
 
   .field-input::placeholder { color: rgba(165, 180, 201, 0.75); }
-
-  .field-input:focus {
-    border-color: var(--c-cyan);
-    box-shadow: 0 0 0 3px rgba(55, 213, 245, 0.16);
-  }
+  .field-input:focus { border-color: var(--c-cyan); }
 
   .chip {
     @apply inline-flex items-center gap-1.5 rounded-full;
@@ -204,14 +154,7 @@ button, input {
     color: var(--c-text);
   }
 
-  .skeleton {
-    background: linear-gradient(
-      90deg,
-      rgba(38, 58, 85, 0.35) 25%,
-      rgba(55, 213, 245, 0.18) 50%,
-      rgba(38, 58, 85, 0.35) 75%
-    );
-    background-size: 200% 100%;
-    animation: shimmer 1.6s linear infinite;
-  }
+  .skeleton { background: rgba(38, 58, 85, 0.45); }
 }
+
+:is(button, a):focus-visible { outline: 2px solid var(--c-cyan); outline-offset: 2px; }
