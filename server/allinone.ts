@@ -21,6 +21,22 @@ async function expandPin(url: string): Promise<string> {
   return id ? `https://www.pinterest.com/pin/${id}/` : url;
 }
 
+// Link "share" Instagram harus dibuka dulu untuk mendapat alamat postingan aslinya.
+async function expandInstagram(url: string): Promise<string> {
+  const u = new URL(url);
+  if (!/(^|\.)instagram\.com$/.test(u.hostname)) return url;
+  const post = /\/(p|reel|reels|tv)\/([A-Za-z0-9_-]+)/;
+  let found = u.pathname.startsWith('/share/') ? null : u.pathname.match(post);
+  if (!found) {
+    const res = await fetch(url, { redirect: 'follow', signal: AbortSignal.timeout(10000) });
+    const last = new URL(res.url);
+    // Kalau dialihkan ke halaman login, alamat aslinya ada di parameter "next"
+    const path = last.searchParams.get('next') || last.pathname;
+    found = path.startsWith('/share/') ? null : path.match(post);
+  }
+  return found ? `https://www.instagram.com/${found[1]}/${found[2]}/` : url;
+}
+
 function toItem(m: AioMedia, i: number): MediaItem {
   const kind = m.type === 'audio' ? 'audio' : m.type === 'image' || m.type === 'gif' ? 'photo' : 'video';
   const name = kind === 'audio' ? 'Audio' : kind === 'photo' ? 'Foto' : m.type === 'file' ? 'Berkas' : 'Video';
@@ -40,7 +56,7 @@ export async function resolveAllInOne(input: string, platform: string): Promise<
   const fail = (message: string): ResolveResponse => ({ ok: false, code: 'allinone_failed', message });
   if (!allowed(input)) return fail('Platform ini belum didukung.');
 
-  const out = await aioDownload(await expandPin(input));
+  const out = await aioDownload(await expandInstagram(await expandPin(input)));
   if (!out.status || !out.result) {
     return fail(out.platform ? out.message || 'Gagal mengambil media.' : 'Bentuk tautan ini belum didukung.');
   }
