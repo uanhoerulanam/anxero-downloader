@@ -19,6 +19,23 @@ function Preview({ result }: { result: ResolveResult }) {
   const photo = result.items.find((i) => i.kind === 'photo');
   const poster = result.thumbnail || photo?.url;
   const [viaServer, setViaServer] = useState(false);
+  // YouTube diputar lewat pemutar resminya
+  const youtubeId = result.platform === 'youtube'
+    ? result.url.match(/(?:[?&]v=|youtu\.be\/|\/(?:shorts|live|embed)\/)([\w-]{11})/)?.[1]
+    : undefined;
+
+  if (youtubeId) {
+    return (
+      <iframe
+        src={`https://www.youtube-nocookie.com/embed/${youtubeId}?playsinline=1`}
+        title={result.title}
+        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+        allowFullScreen
+        referrerPolicy="strict-origin-when-cross-origin"
+        className="block aspect-video w-full border-0 bg-black"
+      />
+    );
+  }
 
   return (
     <div className="relative overflow-hidden bg-black">
