@@ -7,9 +7,13 @@
 export const site = {
   name: 'ANXERO',
   nameSuffix: 'Downloader',
-  tagline: 'Unduh video, audio, dan foto dari media sosial',
-  description: 'ANXERO Downloader: unduh video dan foto publik dari TikTok, Instagram, Pinterest, dan Facebook.',
-  logo: '/logo.png', // ganti file di public/logo.png
+
+  tagline: 'Unduh video dan foto dari berbagai platform sosial',
+
+  description:
+    'ANXERO Downloader adalah layanan pengunduhan media sosial untuk menyimpan video, audio, dan foto publik dari berbagai platform.',
+
+  logo: '/logo.png',
   url: 'https://anxero.my.id',
   themeColor: '#080d18',
   lang: 'id',
@@ -33,82 +37,144 @@ export const site = {
   },
 
   texts: {
-    nav: { how: 'Cara pakai', platforms: 'Platform', faq: 'Catatan' },
-    badge: 'Gratis · Konten publik',
+    nav: {
+      how: 'Cara pakai',
+      platforms: 'Platform',
+      faq: 'Catatan',
+    },
 
-    heroKicker: 'Downloader media sosial',
-    heroTitleLine1: 'Unduh media',
+    badge: 'Gratis · Mudah digunakan',
+
+    heroKicker: 'ANXERO DOWNLOADER',
+    heroTitleLine1: 'Pengunduh media',
     heroTitleAccent: 'sosial',
-    heroSub: 'Video, audio, dan foto dari TikTok, YouTube, Instagram, Facebook, dan lainnya. Tempel link, lalu tekan Unduh.',
+
+    heroSub:
+      'Simpan video, audio, dan foto publik dari berbagai platform media sosial. Cukup tempel tautan untuk melihat pilihan unduhan yang tersedia.',
+
     inputLabel: 'Tautan konten',
-    placeholder: 'Tempel tautan di sini…',
+    placeholder: 'Tempel tautan video atau foto di sini...',
     paste: 'Tempel',
     clear: 'Hapus',
     submit: 'Unduh',
-    submitting: 'Memproses…',
+    submitting: 'Memproses...',
+
     detecting: 'Platform terdeteksi:',
     detectingHint: 'Tempel tautan untuk mendeteksi platform',
-    unsupportedHint: 'Platform belum dikenali. Coba tautan lain.',
+    unsupportedHint: 'Platform belum dikenali. Periksa kembali tautan yang dimasukkan.',
+
     examples: 'Coba contoh:',
-    errorTitle: 'Gagal memproses tautan',
+
+    errorTitle: 'Tidak dapat memproses tautan',
     retry: 'Coba lagi',
-    resultTitle: 'Siap diunduh',
+
+    resultTitle: 'Hasil unduhan',
     resultOpen: 'Buka',
     download: 'Unduh',
+
     videoGroup: 'Video',
     audioGroup: 'Audio',
     photoGroup: 'Foto',
+
     quality: 'Kualitas',
     size: 'Ukuran',
     duration: 'Durasi',
     by: 'Oleh',
-    noItems: 'Tidak ada berkas yang bisa diunduh dari tautan ini.',
-    loadingSteps: ['Memeriksa tautan…', 'Mendeteksi platform…', 'Mengambil data media…'],
-    resultNote: 'Tautan unduhan berlaku sementara. Kalau tombol unduh tidak jalan, tempel ulang tautannya.',
 
-    featuresTitle: 'Fitur',
-    featuresSub: 'Tempel, tunggu, unduh.',
-    features: [
-      { icon: 'link', title: 'Satu kolom tempel', desc: 'Platform terbaca otomatis.' },
-      { icon: 'layers', title: 'Video dan foto', desc: 'Hasil muncul dalam satu kartu.' },
-      { icon: 'sliders', title: 'Pilihan kualitas', desc: 'Tersedia kalau sumbernya menyediakan.' },
-      { icon: 'smartphone', title: 'Nyaman di HP', desc: 'Tombol besar dan teks terbaca.' },
+    noItems: 'Tidak ada media yang tersedia untuk diunduh dari tautan ini.',
+
+    loadingSteps: [
+      'Memeriksa tautan...',
+      'Mengidentifikasi platform...',
+      'Mengambil informasi media...',
     ],
 
-    howTitle: 'Cara pakai',
+    resultNote:
+      'Tautan unduhan memiliki masa berlaku terbatas. Jika unduhan gagal, coba proses kembali tautan tersebut.',
+
+    featuresTitle: 'Fitur unggulan',
+    featuresSub: 'Semua kebutuhan unduhan media dalam satu tempat.',
+
+    features: [
+      {
+        icon: 'link',
+        title: 'Deteksi otomatis',
+        desc: 'Platform dikenali secara otomatis melalui tautan yang dimasukkan.',
+      },
+      {
+        icon: 'layers',
+        title: 'Beragam format media',
+        desc: 'Akses pilihan unduhan video, audio, dan foto sesuai ketersediaan sumber.',
+      },
+      {
+        icon: 'sliders',
+        title: 'Pilihan kualitas',
+        desc: 'Pilih kualitas media apabila tersedia dari sumber.',
+      },
+      {
+        icon: 'smartphone',
+        title: 'Responsif di semua perangkat',
+        desc: 'Tampilan dirancang agar nyaman digunakan melalui HP maupun desktop.',
+      },
+    ],
+
+    howTitle: 'Cara menggunakan',
+
     howSteps: [
-      { title: 'Salin tautan', desc: 'Di aplikasinya, tekan Bagikan lalu Salin tautan.' },
-      { title: 'Tempel di sini', desc: 'Kembali ke sini, tekan Tempel, lalu tekan Unduh.' },
-      { title: 'Simpan file', desc: 'Tekan tombol unduh pada hasil. File masuk ke folder Unduhan di HP.' },
+      {
+        title: 'Salin tautan media',
+        desc: 'Buka konten yang ingin diunduh, kemudian pilih Bagikan dan Salin tautan.',
+      },
+      {
+        title: 'Masukkan tautan',
+        desc: 'Tempel tautan pada kolom yang tersedia, lalu tekan tombol Unduh.',
+      },
+      {
+        title: 'Pilih dan unduh',
+        desc: 'Pilih media atau kualitas yang tersedia, kemudian simpan ke perangkat.',
+      },
     ],
 
     platformsTitle: 'Platform yang didukung',
-    platformsSub: 'Hanya konten publik yang bisa diproses.',
-    platforms: ['TikTok', 'Instagram', 'Facebook', 'Pinterest'],
+    platformsSub:
+      'Mendukung pengunduhan konten publik dari platform berikut.',
 
-    faqTitle: 'Catatan penting',
+    platforms: [
+      'TikTok',
+      'Instagram',
+      'Facebook',
+      'Pinterest',
+    ],
+
+    faqTitle: 'Informasi dan ketentuan',
+
     faq: [
       {
-        q: 'Konten apa yang bisa diunduh?',
-        a: 'Hanya konten publik. Konten yang dikunci, privat, atau butuh login tidak bisa diproses.',
+        q: 'Konten apa saja yang dapat diunduh?',
+        a: 'ANXERO Downloader memproses konten publik yang didukung oleh layanan. Konten privat, terkunci, atau yang memerlukan autentikasi khusus mungkin tidak dapat diproses.',
       },
       {
-        q: 'Apakah boleh mengunduh semua konten?',
-        a: 'Hormati hak pemilik konten. Gunakan untuk keperluan pribadi atau yang sudah diizinkan, dan cantumkan sumber bila membagikannya.',
+        q: 'Apakah semua konten dapat diunduh?',
+        a: 'Tidak selalu. Ketersediaan unduhan bergantung pada platform, jenis konten, dan aksesibilitas sumber.',
       },
       {
-        q: 'Kenapa ada tautan yang gagal?',
-        a: 'Bisa karena kontennya dihapus, privat, dibatasi wilayah, atau platformnya memblokir. Coba lagi beberapa saat.',
+        q: 'Mengapa tautan tidak dapat diproses?',
+        a: 'Tautan mungkin tidak valid, konten telah dihapus, bersifat privat, dibatasi oleh platform, atau layanan sumber sedang mengalami gangguan.',
       },
       {
-        q: 'Apakah berkas disimpan di server?',
-        a: 'Tidak. Berkas diunduh langsung dari sumbernya ke perangkat kamu.',
+        q: 'Apakah berkas disimpan di server ANXERO?',
+        a: 'ANXERO Downloader tidak menyediakan penyimpanan permanen untuk berkas unduhan. Proses pengunduhan bergantung pada layanan sumber yang digunakan.',
+      },
+      {
+        q: 'Apakah layanan ini gratis?',
+        a: 'ANXERO Downloader dapat digunakan secara gratis. Ketersediaan fitur mengikuti dukungan layanan dan platform terkait.',
       },
     ],
 
     footerNote:
-      'ANXERO Downloader bukan produk resmi platform mana pun. Semua merek adalah milik pemiliknya masing-masing.',
-    footerMade: 'Bagian dari katalog ANXERO',
+      'ANXERO Downloader merupakan layanan independen dan tidak berafiliasi dengan TikTok, Instagram, Facebook, Pinterest, atau platform lainnya. Seluruh merek dagang merupakan hak milik masing-masing pemiliknya.',
+
+    footerMade: 'Bagian dari ekosistem ANXERO',
   },
 } as const;
 
