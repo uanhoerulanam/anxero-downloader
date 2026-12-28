@@ -214,3 +214,12 @@ article h3.line-clamp-2 {
   overflow: visible;
   -webkit-line-clamp: unset;
 }
+
+/* Gaya disamakan dengan anxero.my.id: warna solid, font sistem, sudut 15px */
+body, h1, h2, h3, h4 { font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; }
+.btn-primary { background: #2878ed; color: #fff; }
+.btn-primary::after { display: none; }
+.btn-primary, .btn-ghost, .field-input { border-radius: 15px; }
+a[style*='linear-gradient'] { background: #2878ed !important; color: #fff !important; border-radius: 15px; }
+body::before { display: none; }
+h1 { background: none; color: var(--c-text); animation: none; }
