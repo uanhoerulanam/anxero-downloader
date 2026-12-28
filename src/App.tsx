@@ -23,13 +23,16 @@ export default function App() {
     document.title = `${site.name} ${site.nameSuffix} — ${site.tagline}`;
   }, []);
 
+  // Di dalam anxero.my.id, judul atas dan footer disembunyikan
+  const embedded = window.self !== window.top;
+
   return (
     <div className="min-h-screen">
-      <Header />
+      {!embedded && <Header />}
       <main>
         <HeroDownloader />
       </main>
-      <SiteFooter />
+      {!embedded && <SiteFooter />}
     </div>
   );
 }
