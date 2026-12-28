@@ -7,7 +7,7 @@
 export const site = {
   name: 'ANXERO',
   nameSuffix: 'Downloader',
-  tagline: 'Unduh video dan foto dari media sosial',
+  tagline: 'Unduh video, audio, dan foto dari media sosial',
   description: 'ANXERO Downloader: unduh video dan foto publik dari TikTok, Instagram, Pinterest, dan Facebook.',
   logo: '/logo.png', // ganti file di public/logo.png
   url: 'https://anxero.my.id',
@@ -37,9 +37,9 @@ export const site = {
     badge: 'Gratis · Konten publik',
 
     heroKicker: 'Downloader media sosial',
-    heroTitleLine1: 'Unduh video',
-    heroTitleAccent: 'dan foto',
-    heroSub: 'Tempel link TikTok, Instagram, Pinterest, atau Facebook, lalu tekan Unduh.',
+    heroTitleLine1: 'Unduh media',
+    heroTitleAccent: 'sosial',
+    heroSub: 'Video, audio, dan foto dari TikTok, YouTube, Instagram, Facebook, dan lainnya. Tempel link, lalu tekan Unduh.',
     inputLabel: 'Tautan konten',
     placeholder: 'Tempel tautan di sini…',
     paste: 'Tempel',
