@@ -7,13 +7,15 @@ import type { MediaItem, ResolveResult } from '../lib/types';
 const NAMES = { video: 'video', audio: 'audio', photo: 'foto' } as const;
 
 function downloadHref(item: MediaItem, title: string) {
+  // Link internal (YouTube) sudah siap dipakai
+  if (item.url.startsWith('/api/')) return item.url;
   const base = title.replace(/[^A-Za-z0-9 _-]/g, '').trim().slice(0, 40) || 'anxero';
   const name = `${base}.${item.ext || 'mp4'}`;
   return `/api/download?url=${encodeURIComponent(item.url)}&name=${encodeURIComponent(name)}`;
 }
 
 function Preview({ result }: { result: ResolveResult }) {
-  const video = result.items.find((i) => i.kind === 'video');
+  const video = result.items.find((i) => i.kind === 'video' && !i.url.startsWith('/api/'));
   const photo = result.items.find((i) => i.kind === 'photo');
   const poster = result.thumbnail || photo?.url;
   const [viaServer, setViaServer] = useState(false);
@@ -68,7 +70,7 @@ export default function ResultCard({ result }: { result: ResolveResult }) {
             style={{ background: 'linear-gradient(90deg, var(--c-cyan), var(--c-blue))' }}
           >
             <Download size={20} />
-            Unduh {NAMES[main.kind]}
+            Unduh {NAMES[main.kind]}{result.source === 'savetube' ? ` ${main.quality}` : ''}
           </a>
         )}
 
@@ -81,7 +83,7 @@ export default function ResultCard({ result }: { result: ResolveResult }) {
                 className="flex h-12 items-center justify-center gap-2 rounded-full border border-brand-line bg-brand-panel text-sm font-semibold text-brand-text active:scale-[0.98]"
               >
                 {item.kind === 'audio' ? <Music size={16} /> : item.kind === 'photo' ? <Images size={16} /> : <Download size={16} />}
-                {item.kind === 'photo' && main.kind === 'video' ? 'Sampul' : `Unduh ${NAMES[item.kind]}`}
+                {item.kind === 'photo' && main.kind === 'video' ? 'Sampul' : `Unduh ${NAMES[item.kind]}${result.source === 'savetube' ? ` ${item.quality}` : ''}`}
               </a>
             ))}
           </div>
