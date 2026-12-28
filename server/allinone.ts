@@ -1,5 +1,6 @@
 import { aioDownload, type AioMedia } from './aio.js';
 import { resolvePin } from './pinterest.js';
+import { resolveSaveTube } from './savetube.js';
 import type { MediaItem, ResolveResponse } from './types.js';
 
 // Hanya host ini yang boleh diambil server.
@@ -56,6 +57,12 @@ function toItem(m: AioMedia, i: number): MediaItem {
 export async function resolveAllInOne(input: string, platform: string): Promise<ResolveResponse> {
   const fail = (message: string): ResolveResponse => ({ ok: false, code: 'allinone_failed', message });
   if (!allowed(input)) return fail('Platform ini belum didukung.');
+
+  // YouTube: coba SaveTube dulu, kalau gagal pakai scraper lama di aio.js
+  if (platform === 'youtube') {
+    const yt = await resolveSaveTube(input);
+    if (yt) return yt;
+  }
 
   const pageUrl = await expandPin(input);
   if (platform === 'pinterest') {
