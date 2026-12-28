@@ -7,7 +7,11 @@ const KEY = Buffer.from('C5D58EF67A7584E4A29F6C35BBC4EB12', 'hex');
 const HEADERS = {
   'content-type': 'application/json',
   accept: 'application/json, text/plain, */*',
+  'accept-language': 'en-US,en;q=0.9',
   origin: 'https://save-tube.com',
+  'sec-fetch-dest': 'empty',
+  'sec-fetch-mode': 'cors',
+  'sec-fetch-site': 'cross-site',
   referer: 'https://save-tube.com/',
   'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
 };
@@ -29,13 +33,19 @@ async function request(url: string, body?: unknown) {
     body: body ? JSON.stringify(body) : undefined,
     signal: AbortSignal.timeout(12000),
   });
-  return res.json();
+  const raw = await res.text();
+  try {
+    return JSON.parse(raw) as unknown;
+  } catch {
+    throw new Error(`HTTP ${res.status} bukan JSON dari ${new URL(url).host}: ${raw.slice(0, 100)}`);
+  }
 }
 
 function decrypt(payload: string): Info {
   const buf = Buffer.from(payload.replace(/\s/g, ''), 'base64');
   const d = createDecipheriv('aes-128-cbc', KEY, buf.subarray(0, 16));
-  return JSON.parse(Buffer.concat([d.update(buf.subarray(16)), d.final()]).toString('utf8')) as Info;
+  const text = Buffer.concat([d.update(buf.subarray(16)), d.final()]).toString('utf8');
+  return JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)) as Info;
 }
 
 async function getInfo(id: string) {
@@ -43,10 +53,11 @@ async function getInfo(id: string) {
     try {
       const { cdn } = (await request('https://media.savetube.vip/api/random-cdn')) as { cdn?: string };
       if (!cdn) continue;
-      const json = (await request(`https://${cdn}/v2/info`, { url: `https://www.youtube.com/watch?v=${id}` })) as { status?: boolean; data?: string };
+      const json = (await request(`https://${cdn}/v2/info`, { url: `https://www.youtube.com/watch?v=${id}` })) as { status?: boolean; data?: string; message?: string };
       if (json.status && json.data) return { cdn, info: decrypt(json.data) };
-    } catch {
-      /* coba CDN lain */
+      console.error('[savetube] ditolak:', cdn, json.message);
+    } catch (err) {
+      console.error('[savetube] percobaan gagal:', err);
     }
   }
   throw new Error('SaveTube tidak merespons');
@@ -84,7 +95,8 @@ export async function resolveSaveTube(url: string): Promise<ResolveResponse | nu
       url,
       items,
     };
-  } catch {
+  } catch (err) {
+    console.error('[savetube] resolve gagal:', err);
     return null;
   }
 }
